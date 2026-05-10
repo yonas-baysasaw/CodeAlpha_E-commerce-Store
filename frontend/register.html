@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register</title>
+</head>
+<body>
+  <h1>Create Account</h1>
+  <form id="registerForm">
+    <label>
+      Name
+      <input type="text" id="name" required />
+    </label>
+    <br /><br />
+    <label>
+      Email
+      <input type="email" id="email" required />
+    </label>
+    <br /><br />
+    <label>
+      Password
+      <input type="password" id="password" minlength="6" required />
+    </label>
+    <br /><br />
+    <button type="submit">Register</button>
+  </form>
+
+  <p id="status"></p>
+  <p>Already have an account? <a href="/login.html">Login</a></p>
+
+  <script>
+    const form = document.getElementById("registerForm");
+    const statusText = document.getElementById("status");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const payload = {
+        name: document.getElementById("name").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value,
+      };
+
+      try {
+        const response = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          statusText.textContent = data.message || "Registration failed.";
+          return;
+        }
+
+        localStorage.setItem("token", data.token);
+        statusText.textContent = "Registration successful. Redirecting to login...";
+        setTimeout(() => {
+          window.location.href = "/login.html";
+        }, 1000);
+      } catch (error) {
+        statusText.textContent = "Could not connect to server.";
+      }
+    });
+  </script>
+</body>
+</html>

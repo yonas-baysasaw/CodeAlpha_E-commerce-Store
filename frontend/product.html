@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Products - E-commerce Store</title>
+</head>
+<body>
+  <header>
+    <h1>Products</h1>
+    <nav>
+      <a href="/index.html">Home</a> |
+      <a href="/product.html">Products</a> |
+      <a href="/login.html">Login</a> |
+      <a href="/register.html">Register</a>
+    </nav>
+    <p id="authStatus">Checking login status...</p>
+    <button id="logoutBtn" type="button" style="display:none;">Logout</button>
+  </header>
+
+  <main>
+    <h2>Featured Items</h2>
+    <ul>
+      <li>Wireless Headphones</li>
+      <li>Smart Watch</li>
+      <li>Backpack</li>
+    </ul>
+  </main>
+
+  <script>
+    const authStatus = document.getElementById("authStatus");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    async function updateAuthState() {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        authStatus.textContent = "You are browsing as guest.";
+        logoutBtn.style.display = "none";
+        return;
+      }
+
+      try {
+        const response = await fetch("/api/auth/me", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        if (!response.ok) {
+          localStorage.removeItem("token");
+          authStatus.textContent = "Session expired. Please log in again.";
+          logoutBtn.style.display = "none";
+          return;
+        }
+
+        const data = await response.json();
+        authStatus.textContent = `Welcome back, ${data.user.name}`;
+        logoutBtn.style.display = "inline-block";
+      } catch (error) {
+        authStatus.textContent = "Unable to connect to server.";
+        logoutBtn.style.display = "none";
+      }
+    }
+
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem("token");
+      authStatus.textContent = "Logged out successfully.";
+      logoutBtn.style.display = "none";
+    });
+
+    updateAuthState();
+  </script>
+</body>
+</html>

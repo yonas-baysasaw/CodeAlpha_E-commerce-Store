@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login</title>
+</head>
+<body>
+  <h1>Login</h1>
+  <form id="loginForm">
+    <label>
+      Email
+      <input type="email" id="email" required />
+    </label>
+    <br /><br />
+    <label>
+      Password
+      <input type="password" id="password" required />
+    </label>
+    <br /><br />
+    <button type="submit">Login</button>
+  </form>
+
+  <p id="status"></p>
+  <p>No account yet? <a href="/register.html">Register</a></p>
+
+  <script>
+    const form = document.getElementById("loginForm");
+    const statusText = document.getElementById("status");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const payload = {
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value,
+      };
+
+      try {
+        const response = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          statusText.textContent = data.message || "Login failed.";
+          return;
+        }
+
+        localStorage.setItem("token", data.token);
+        statusText.textContent = "Login successful.";
+      } catch (error) {
+        statusText.textContent = "Could not connect to server.";
+      }
+    });
+  </script>
+</body>
+</html>
